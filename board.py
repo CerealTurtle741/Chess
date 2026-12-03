@@ -71,7 +71,6 @@ class Board:
     # first click selects the piece the second click places the piece
     # in future:
     #  - second click on own pieces selects that as the new piece
-    #  - ability to capture pieces
     #  - only move if legal
     def move_piece(self, event: pygame.event.Event) -> None:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -80,6 +79,10 @@ class Board:
                 return
             if self.moving_piece is not None:
                 if square.piece is not None:
+                    if square.piece.color != self.moving_piece.color:
+                        square.piece = self.moving_piece
+                        self.moving_piece = None
+                        return
                     return
                 square.piece = self.moving_piece
                 self.moving_piece = None
@@ -106,3 +109,10 @@ class Board:
                 self.screen.blit(slot.piece.image, slot.rect)
         if self.moving_piece is not None and self.moving_piece.image is not None and self.starting_rect is not None:
             self.screen.blit(self.moving_piece.image, self.starting_rect)
+            mask = pygame.mask.from_surface(self.moving_piece.image)
+            outline = mask.outline()
+            outline_image = pygame.Surface(self.moving_piece.rect.size).convert_alpha()
+            outline_image.fill((0,0,0,0))
+            for point in outline:
+                outline_image.set_at(point, (255,0,0))
+            self.screen.blit(outline_image, self.starting_rect)
