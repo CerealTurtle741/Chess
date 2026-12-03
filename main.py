@@ -1,7 +1,5 @@
 import pygame
 from sys import exit
-from pieces import Piece
-from board import Board
 
 # chess pieces from https://commons.wikimedia.org/wiki/File:ChessPiecesArray.png
 SHEET = 'ChessPiecesArray.png'
@@ -13,10 +11,9 @@ pygame.init()
 SCREEN: pygame.Surface = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Chess')
 
-white_pawn = Piece(SHEET, 'rook', 'white')
-square = 'a1'
+from board import Board
 board = Board(SCREEN)
-board.add_piece(white_pawn, square)
+board.set_default()
 
 
 def main():
@@ -26,9 +23,11 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running =False
+            board.player_input(event)
         SCREEN.fill((150, 0, 100))
         board.draw()
         pygame.display.update()
+    print(board.slot_list)
     pygame.quit()
     exit()
 
