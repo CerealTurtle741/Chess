@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 import pygame
 from dataclasses import dataclass, field
-from pieces import Piece
+from pieces import Piece, piece_list
 
 
 # Finding the path of the file so it works on all machines
@@ -55,6 +55,10 @@ class Board:
             if slot.square == pos:
                 slot.piece = piece
 
+    def set_default(self) -> None:
+        for square, piece in piece_list.items():
+            self.add_piece(piece, square)
+
     # gets the square hovered over by the mouse
     def get_slot(self) -> Slot | None:
         mouse = pygame.mouse.get_pos()
@@ -95,9 +99,9 @@ class Board:
         for i, slot in enumerate(self.slot_list):
             i += i//8
             if (i+1) % 2:
-                pygame.draw.rect(self.screen, (0,0,0), slot.rect)
+                pygame.draw.rect(self.screen, (74, 34, 9), slot.rect)
             else:
-                pygame.draw.rect(self.screen, (255,255,255), slot.rect)
+                pygame.draw.rect(self.screen, (255, 213, 186), slot.rect)
             if slot.piece is not None and slot.piece.image is not None:
                 self.screen.blit(slot.piece.image, slot.rect)
         if self.moving_piece is not None and self.moving_piece.image is not None and self.starting_rect is not None:
