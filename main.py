@@ -13,7 +13,7 @@ pygame.display.set_caption('Chess')
 
 from board import Board
 board = Board(SCREEN)
-board.set_default()
+# board.set_default()
 
 
 def main():
@@ -27,7 +27,6 @@ def main():
         SCREEN.fill((150, 0, 100))
         board.draw()
         pygame.display.update()
-    print(board.slot_list)
     pygame.quit()
     exit()
 
