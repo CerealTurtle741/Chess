@@ -1,7 +1,7 @@
 """
 Create a json file with all the slot rects relative to the board
 The pieces are 60x60 pixels
-As pygame reads the origin as the top left corner the slots 
+As pygame reads the origin as the top left corner the squares
 are arranged so that they originate from the top left too
 """
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 from settings import PIECE_SIZE
 
 base_dir = Path(__file__).resolve().parent
-file_dir = base_dir / 'slots.json'
+file_dir = base_dir / 'squares.json'
 
 
 data = {}
