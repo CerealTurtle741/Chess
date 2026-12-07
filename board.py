@@ -105,9 +105,9 @@ class Board:
                 pygame.draw.rect(self.screen, (74, 34, 9), slot.rect)
             else:
                 pygame.draw.rect(self.screen, (255, 213, 186), slot.rect)
-            if slot.piece is not None and slot.piece.image is not None:
+            if slot.piece is not None:
                 self.screen.blit(slot.piece.image, slot.rect)
-        if self.moving_piece is not None and self.moving_piece.image is not None and self.starting_rect is not None:
+        if self.moving_piece is not None and self.starting_rect is not None:
             self.screen.blit(self.moving_piece.image, self.starting_rect)
             mask = pygame.mask.from_surface(self.moving_piece.image)
             outline = mask.outline()
