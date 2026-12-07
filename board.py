@@ -33,11 +33,12 @@ class Board:
 
     # values for moving pieces
     moving_piece: Piece | None = None
-    starting_rect: pygame.rect.Rect | None = None
+    starting_rect: pygame.Rect | None = None
+    starting_slot: Slot | None = None
 
     # as a dataclass has an __init__ built in any methods to populate fields should be run in the __post_init__
     def __post_init__(self) -> None:
-        self.make_rect()
+        self.set_default()
 
     # makes th rects for the boards squares in the center of the screen
     def make_rect(self) -> None:
@@ -56,8 +57,11 @@ class Board:
                 slot.piece = piece
 
     def set_default(self) -> None:
-        for square, piece in piece_list.items():
-            self.add_piece(piece, square)
+        del self.slot_list
+        self.slot_list = []
+        self.make_rect()
+        for piece in piece_list:
+            self.add_piece(piece, piece.starting_square)
 
     # gets the square hovered over by the mouse
     def get_slot(self) -> Slot | None:
@@ -70,28 +74,43 @@ class Board:
     # moves a piece
     # first click selects the piece the second click places the piece
     # in future:
-    #  - second click on own pieces selects that as the new piece
     #  - only move if legal
     def move_piece(self, event: pygame.event.Event) -> None:
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            square = self.get_slot()
-            if square is None:
-                return
-            if self.moving_piece is not None:
-                if square.piece is not None:
-                    if square.piece.color != self.moving_piece.color:
-                        square.piece = self.moving_piece
-                        self.moving_piece = None
-                        return
-                    return
-                square.piece = self.moving_piece
-                self.moving_piece = None
-                return
+        left_click: bool = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+        if not left_click:
+            return
+        
+        square = self.get_slot()
+        if square is None:
+            return
+
+        piece_in_hand: bool = self.moving_piece is not None
+        if not piece_in_hand:
             if square.piece is None:
                 return
             self.moving_piece = square.piece
             self.starting_rect = square.rect
+            self.starting_slot = square
             square.piece = None
+        elif piece_in_hand:
+            print(self.moving_piece.square)
+            if square.piece is not None:
+                if square.piece.color != self.moving_piece.color: # pyright: ignore[reportOptionalMemberAccess]
+                    square.piece = self.moving_piece
+                    self.moving_piece = None
+                    return
+                elif square.piece.color == self.moving_piece.color: # pyright: ignore[reportOptionalMemberAccess]
+                    assert isinstance(self.starting_slot, Slot), 'Starting slot was never initialised\nError should not be reachable'
+                    self.starting_slot.piece = self.moving_piece
+                    self.moving_piece = square.piece
+                    self.starting_rect = square.rect
+                    square.piece = None
+                    return
+                return
+            square.piece = self.moving_piece
+            self.moving_piece = None
+            return
+
 
     # method to capture all methods that require events from the main game loop e.g clicking buttons
     def player_input(self, event: pygame.event.Event) -> None:
