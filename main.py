@@ -3,7 +3,8 @@ from sys import exit
 
 # chess pieces from https://commons.wikimedia.org/wiki/File:ChessPiecesArray.png
 SHEET = 'ChessPiecesArray.png'
-BLACK = (255, 255, 255)
+
+# size of the screen
 WIDTH = 800
 HEIGHT = 800
 
@@ -13,9 +14,14 @@ pygame.display.set_caption('Chess')
 
 from board import Board
 board = Board(SCREEN)
-# board.set_default()
 
-
+"""
+ - castling and en passant do not work properly
+ - promotions do not work
+ - when a piece gets captured it is overwritten 
+   so could not be used in a captured piece list for example
+ - opponents pieces can be selected when its not their turn
+"""
 def main():
     # Set up game loop
     running = True
@@ -25,7 +31,9 @@ def main():
                 running =False
             board.player_input(event)
         SCREEN.fill((150, 0, 100))
-        board.draw()
+        board.update()
+        board.draw()            
+
         pygame.display.update()
     pygame.quit()
     exit()
