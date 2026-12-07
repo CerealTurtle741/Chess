@@ -2,8 +2,6 @@ import pygame
 from spritesheet import Spritesheet
 import settings
 from pathlib import Path
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
 import chess
 board = chess.Board().push_uci
 
@@ -14,8 +12,7 @@ spritesheet_dir = base_dir / 'ChessPiecesArray.png'
 
 
 
-@dataclass(init=False)
-class Piece(ABC):
+class Piece:
     def __init__(
             self,
             piece: str,
@@ -50,58 +47,12 @@ class Piece(ABC):
             raise PieceColorException(f'Color: {color} is not valid for the game\nAccepted Colors: ["black", "white"]')
         return (piece_index, color_index)
 
-    @abstractmethod
-    def get_legal_moves():
-        ...
-
-class Pawn(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('pawn', color, square)
-
-    def get_legal_moves(self):
-        pass
-
-class Rook(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('rook', color, square)
-    
-    def get_legal_moves(self):
-        pass
-
-class Bishop(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('bishop', color, square)
-    
-    def get_legal_moves(self):
-        pass
-
-class Knight(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('knight', color, square)
-    
-    def get_legal_moves(self):
-        pass
-
-class Queen(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('queen', color, square)
-    
-    def get_legal_moves(self):
-        pass
-
-class King(Piece):
-    def __init__(self, color: str, square: str) -> None:
-        super().__init__('king', color, square)
-    
-    def get_legal_moves(self):
-        pass
-
-
+# hardcoded default piece positions
 piece_list: list[Piece] = [
-    Rook('white', 'a1'), Knight('white', 'b1'), Bishop('white', 'c1'), Queen('white', 'd1'), King('white', 'e1'), Bishop('white', 'f1'), Knight('white', 'g1'), Rook('white', 'h1'),
-    Pawn('white', 'a2'), Pawn('white', 'b2'), Pawn('white', 'c2'), Pawn('white', 'd2'), Pawn('white', 'e2'), Pawn('white', 'f2'), Pawn('white', 'g2'), Pawn('white', 'h2'),
-    Rook('black', 'a8'), Knight('black', 'b8'), Bishop('black', 'c8'), Queen('black', 'd8'), King('black', 'e8'), Bishop('black', 'f8'), Knight('black', 'g8'), Rook('black', 'h8'),
-    Pawn('black', 'a7'), Pawn('black', 'b7'), Pawn('black', 'c7'), Pawn('black', 'd7'), Pawn('black', 'e7'), Pawn('black', 'f7'), Pawn('black', 'g7'), Pawn('black', 'h7'),
+    Piece('rook','white','a1'), Piece('knight','white', 'b1'), Piece('bishop','white', 'c1'), Piece('queen','white', 'd1'), Piece('king','white', 'e1'), Piece('bishop','white', 'f1'), Piece('knight','white', 'g1'), Piece('rook','white', 'h1'),
+    Piece('pawn','white', 'a2'), Piece('pawn','white', 'b2'), Piece('pawn','white', 'c2'), Piece('pawn','white', 'd2'), Piece('pawn','white', 'e2'), Piece('pawn','white', 'f2'), Piece('pawn','white', 'g2'), Piece('pawn','white', 'h2'),
+    Piece('rook','black', 'a8'), Piece('knight','black', 'b8'), Piece('bishop','black', 'c8'), Piece('queen','black', 'd8'), Piece('king','black', 'e8'), Piece('bishop','black', 'f8'), Piece('knight','black', 'g8'), Piece('rook','black', 'h8'),
+    Piece('pawn','black', 'a7'), Piece('pawn','black', 'b7'), Piece('pawn','black', 'c7'), Piece('pawn','black', 'd7'), Piece('pawn','black', 'e7'), Piece('pawn','black', 'f7'), Piece('pawn','black', 'g7'), Piece('pawn','black', 'h7'),
     ]
 
 class PieceException(Exception):
