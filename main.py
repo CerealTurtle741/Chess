@@ -1,4 +1,3 @@
-from python_chess_instal import Board, Move #Importing the chess library that will be used to create the chess board and pieces
 import pygame
 from sys import exit
 
