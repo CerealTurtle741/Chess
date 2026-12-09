@@ -3,20 +3,22 @@ import json
 import pygame
 from dataclasses import dataclass, field
 from pieces import Piece, piece_list
+import chess
+# chess board for move validation
+chess_board = chess.Board()
 
 
 # Finding the path of the file so it works on all machines
 base_dir = Path(__file__).resolve().parent
-folder_dir = base_dir / 'board_data'
-file_dir = folder_dir / 'slots.json'
-# Loads the slot data in the form 'square (e.g a1)': [slot rect]
+file_dir = base_dir / 'squares.json'
+# Loads the square data in the form 'square (e.g a1)': [square rect]
 with open(file_dir) as f:
-    BOARD_SLOTS: dict[str, list[int | float]] = json.load(f)
+    BOARD_squareS: dict[str, list[int | float]] = json.load(f)
 
 
 # A dataclass to store the data for a square on a chess board
 @dataclass
-class Slot:
+class Square:
     rect: pygame.Rect
     square: str # e.g 'a1'
     piece: Piece | None = None
@@ -27,82 +29,157 @@ class Board:
     # screen to be passed in as the surface to be drawn to
     screen: pygame.surface.Surface
 
-    # initialise the list for the slots
-    # field(default_factory=list[Slot]) is the way to make an empty list in a dataclass
-    slot_list: list[Slot] = field(default_factory=list[Slot])
+    # initialise the list for the squares
+    # field(default_factory=list[square]) is the way to make an empty list in a dataclass
+    square_list: list[Square] = field(default_factory=list[Square])
 
     # values for moving pieces
     moving_piece: Piece | None = None
-    starting_rect: pygame.rect.Rect | None = None
+    starting_rect: pygame.Rect | None = None
+    starting_square: Square | None = None
+    end_square: Square | None = None
+    is_checkmate: bool = False
 
     # as a dataclass has an __init__ built in any methods to populate fields should be run in the __post_init__
     def __post_init__(self) -> None:
-        self.make_rect()
+        self.set_default()
 
     # makes th rects for the boards squares in the center of the screen
     def make_rect(self) -> None:
-        for key, value in BOARD_SLOTS.items():
+        for key, value in BOARD_squareS.items():
             x = value[0] + (self.screen.width - 8*60)/2
             y = value[1] + (self.screen.height - 8*60)/2
             width = value[2]
             height = value[3]
-            self.slot_list.append(Slot(pygame.Rect(x, y, width, height), key))
+            self.square_list.append(Square(pygame.Rect(x, y, width, height), key))
 
     # adds a piece to a certain square
     # mainly for testing
     def add_piece(self, piece: Piece, pos: str) -> None:
-        for slot in self.slot_list:
-            if slot.square == pos:
-                slot.piece = piece
+        for square in self.square_list:
+            if square.square == pos:
+                square.piece = piece
 
     def set_default(self) -> None:
-        for square, piece in piece_list.items():
-            self.add_piece(piece, square)
+        # makes sure the list is empty
+        self.square_list.clear()
+        self.make_rect()
+        for piece in piece_list:
+            self.add_piece(piece, piece.starting_square)
 
     # gets the square hovered over by the mouse
-    def get_slot(self) -> Slot | None:
+    def get_square(self) -> Square | None:
         mouse = pygame.mouse.get_pos()
-        for slot in self.slot_list:
-            if slot.rect.collidepoint(mouse):
-                return slot
+        for square in self.square_list:
+            if square.rect.collidepoint(mouse):
+                return square
         return None
 
     # moves a piece
     # first click selects the piece the second click places the piece
-    # in future:
-    #  - second click on own pieces selects that as the new piece
-    #  - ability to capture pieces
-    #  - only move if legal
+    # clicking another piece of the same color changes the selected piece to that one
     def move_piece(self, event: pygame.event.Event) -> None:
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            square = self.get_slot()
-            if square is None:
-                return
-            if self.moving_piece is not None:
-                if square.piece is not None:
-                    return
-                square.piece = self.moving_piece
-                self.moving_piece = None
-                return
+
+        left_click: bool = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+        if not left_click:
+            return
+
+        # gets the square that the mouse is currently hovering
+        square = self.get_square()
+        if square is None:
+            return
+
+        # if no piece is selected
+        piece_in_hand: bool = self.moving_piece is not None
+        if not piece_in_hand:
+            self.end_square = None
             if square.piece is None:
                 return
+            # sets moving piece to the selected piece
+            # stores important info and then removes that piece from that square
             self.moving_piece = square.piece
             self.starting_rect = square.rect
+            self.starting_square = square
             square.piece = None
+        # if a piece is selected
+        elif piece_in_hand:
+            # tries the move safely
+            # raises an exception if the move isnt legal
+            assert isinstance(self.starting_square, Square), 'Piece starting in hand \nShould not be reachable'
+            try:
+                move = self.starting_square.square + square.square
+                chess_board.push_uci(move)
+            except chess.IllegalMoveError:
+                # resets piece at initial position
+                self.starting_square.piece = self.moving_piece
+                self.moving_piece = None
+                self.starting_square =  None
+                return
+            except chess.InvalidMoveError:
+                # only triggered by clicking a piece twice
+                # thinks the piece is trying to move to itself
+                return
+            if square.piece is not None:
+                assert isinstance(self.moving_piece, Piece), 'Moving piece is none \nShould not be reachable'
+                same_color: bool = square.piece.color == self.moving_piece.color
+                # captures piece
+                if not same_color:
+                    square.piece = self.moving_piece
+                    self.moving_piece = None
+                    return
+                # resets the moving piece to the new piece
+                elif same_color:
+                    assert isinstance(self.starting_square, Square), 'Starting square was never initialised\nError should not be reachable'
+                    self.starting_square.piece = self.moving_piece
+                    self.moving_piece = square.piece
+                    self.starting_rect = square.rect
+                    self.starting_square = square
+                    square.piece = None
+                    return
+                return
+
+            square.piece = self.moving_piece
+            self.moving_piece = None
+            return
+
 
     # method to capture all methods that require events from the main game loop e.g clicking buttons
     def player_input(self, event: pygame.event.Event) -> None:
-        self.move_piece(event)
+        if not self.is_checkmate:
+            self.move_piece(event)
+
+    # method to collect board updates
+    def update(self) -> None:
+        self.is_checkmate = chess_board.is_checkmate()
 
     # draws the pieces and squares in a chess board
     def draw(self) -> None:
-        for i, slot in enumerate(self.slot_list):
+        # draws checkmate if the game is over
+        if self.is_checkmate:
+            text = pygame.font.SysFont('Comic Sans MS', 60)
+            checkmate_surf = text.render('CHECKMATE', False, (255,255,255))
+            checkmate_rect = checkmate_surf.get_rect()
+            checkmate_rect.center = self.screen.get_rect().center
+            self.screen.blit(checkmate_surf, checkmate_rect)
+            return
+
+        # draws pieces and board tiles
+        for i, square in enumerate(self.square_list):
             i += i//8
             if (i+1) % 2:
-                pygame.draw.rect(self.screen, (74, 34, 9), slot.rect)
+                pygame.draw.rect(self.screen, (74, 34, 9), square.rect)
             else:
-                pygame.draw.rect(self.screen, (255, 213, 186), slot.rect)
-            if slot.piece is not None and slot.piece.image is not None:
-                self.screen.blit(slot.piece.image, slot.rect)
-        if self.moving_piece is not None and self.moving_piece.image is not None and self.starting_rect is not None:
+                pygame.draw.rect(self.screen, (255, 213, 186), square.rect)
+            if square.piece is not None:
+                self.screen.blit(square.piece.image, square.rect)
+
+        # outline the selected piece
+        if self.moving_piece is not None and self.starting_rect is not None:
             self.screen.blit(self.moving_piece.image, self.starting_rect)
+            mask = pygame.mask.from_surface(self.moving_piece.image)
+            outline = mask.outline()
+            outline_image = pygame.Surface(self.moving_piece.rect.size).convert_alpha()
+            outline_image.fill((0,0,0,0))
+            for point in outline:
+                outline_image.set_at(point, (255,0,0))
+            self.screen.blit(outline_image, self.starting_rect)
