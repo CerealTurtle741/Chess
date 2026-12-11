@@ -43,6 +43,7 @@ class Board:
     end_square: Square | None = None
     is_checkmate: bool = False
 
+
     # as a dataclass has an __init__ built in any methods to populate fields should be run in the __post_init__
     def __post_init__(self) -> None:
         self.set_default()
@@ -110,16 +111,15 @@ class Board:
             # tries the move safely
             # raises an exception if the move isnt legal
             assert isinstance(self.moving_piece, Piece), 'Moving piece is none \nShould not be reachable'
-            promotion = ''
             pawn_promotion = self.moving_piece.piece_name == 'pawn' and (square.square[1] == '1' or square.square[1] == '8')
             if pawn_promotion:
-                promotion = 'q'
-                self.moving_piece.promote_queen()
+                self.moving_piece.promote(self.promotion_gui.promotion)
 
             assert isinstance(self.starting_square, Square), 'Piece starting in hand \nShould not be reachable'
             move = ''
             try:
-                move = self.starting_square.square + square.square + promotion
+                move = self.starting_square.square + square.square
+                move += self.promotion_gui.promotion if pawn_promotion else ''
                 chess_board.push_uci(move)
             except chess.IllegalMoveError:
                 # resets piece at initial position
@@ -199,3 +199,5 @@ class Board:
             for point in outline:
                 outline_image.set_at(point, (255,0,0))
             self.screen.blit(outline_image, self.starting_rect)
+
+        self.promotion_gui.draw()

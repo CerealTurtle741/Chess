@@ -1,8 +1,5 @@
 import pygame
 from sys import exit
-# lazy imports import the required function/class when they are first called
-# this is important as the board must be imported after pygame is initialised
-lazy from board import Board
 
 # chess pieces from https://commons.wikimedia.org/wiki/File:ChessPiecesArray.png
 SHEET = 'ChessPiecesArray.png'
@@ -15,12 +12,14 @@ pygame.init()
 SCREEN: pygame.Surface = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Chess')
 
+# board must be imported after pygame is initialised
+from board import Board
 board = Board(SCREEN)
 
 
 """
  - castling and en passant do not work properly
- - only queen promotion possible
+ - promotions done just need to add a visual indicator of promotion piece chosen
  - when a piece gets captured it is overwritten 
    so could not be used in a captured piece list for example
  - opponents pieces can be selected when its not their turn

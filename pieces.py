@@ -45,9 +45,12 @@ class Piece:
             raise PieceColorException(f'Color: {color} is not valid for the game\nAccepted Colors: ["black", "white"]')
         return (piece_index, color_index)
 
-    def promote_queen(self) ->None:
-        self.piece_name = 'queen'
-        self.sheet_index = self.get_piece(self.color, 'queen')
+    def promote(self, piece_type: str) ->None:
+        piece_name = {'q': 'queen', 'n': 'knight', 'b': 'bishop', 'r': 'rook'}
+        if piece_type not in piece_name.keys():
+            return
+        self.piece_name = piece_name[piece_type]
+        self.sheet_index = self.get_piece(self.color, self.piece_name)
         self.image = Spritesheet(self.spritesheet_image).get_image(60, 60, *self.sheet_index, 1)
         self.rect = self.image.get_rect()
         print(self.piece_name)
