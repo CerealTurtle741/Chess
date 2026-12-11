@@ -74,7 +74,6 @@ class Board:
             if square.rect.collidepoint(mouse):
                 return square
         return None
-
     # moves a piece
     # first click selects the piece the second click places the piece
     # clicking another piece of the same color changes the selected piece to that one
@@ -157,11 +156,18 @@ class Board:
         # draws checkmate if the game is over
         if self.is_checkmate:
             text = pygame.font.SysFont('Comic Sans MS', 60)
-            checkmate_surf = text.render('CHECKMATE', False, (255,255,255))
+            checkmate_surf = text.render('test', False, (255,255,255))
             checkmate_rect = checkmate_surf.get_rect()
             checkmate_rect.center = self.screen.get_rect().center
             self.screen.blit(checkmate_surf, checkmate_rect)
             return
+        if chess_board.is_check():
+            text = pygame.font.SysFont('Comic Sans MS', 60)
+            check_surf = text.render('CHECK', False, (255,255,255))
+            check_rect = check_surf.get_rect()
+            check_rect.center = self.screen.get_rect().center
+            self.screen.blit(check_surf, check_rect)
+        
 
         # draws pieces and board tiles
         for i, square in enumerate(self.square_list):
