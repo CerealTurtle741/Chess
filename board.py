@@ -185,12 +185,14 @@ class Board:
             check_rect = check_surf.get_rect()
             check_rect.center = self.screen.get_rect().center
             self.screen.blit(check_surf, check_rect)
+            return
         if self.is_stalemate:
             text = pygame.font.SysFont('Comic Sans MS', 60)
             stalemate_surf = text.render('STALEMATE', False, (255,255,255))
             stalemate_rect = stalemate_surf.get_rect()
             stalemate_rect.center = self.screen.get_rect().center
             self.screen.blit(stalemate_surf, stalemate_rect)
+            return
         
 
         # draws pieces and board tiles
