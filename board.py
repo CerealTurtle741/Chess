@@ -180,7 +180,7 @@ class Board:
             self.screen.blit(checkmate_surf, checkmate_rect)
             return
         if self.is_check:
-            text = pygame.font.SysFont('Comic Sans MS', 10)
+            text = pygame.font.SysFont('Comic Sans MS', 50)
             check_surf = text.render('CHECK', False, (255,255,255))
             check_rect = check_surf.get_rect()
             check_rect.center = self.screen.get_rect().topleft
