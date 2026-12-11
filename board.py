@@ -166,23 +166,31 @@ class Board:
     # method to collect board updates
     def update(self) -> None:
         self.is_checkmate = chess_board.is_checkmate()
+        self.is_check = chess_board.is_check()
+        self.is_stalemate = chess_board.is_stalemate()
 
     # draws the pieces and squares in a chess board
     def draw(self) -> None:
         # draws checkmate if the game is over
         if self.is_checkmate:
             text = pygame.font.SysFont('Comic Sans MS', 60)
-            checkmate_surf = text.render('test', False, (255,255,255))
+            checkmate_surf = text.render('CHECKMATE', False, (255,255,255))
             checkmate_rect = checkmate_surf.get_rect()
             checkmate_rect.center = self.screen.get_rect().center
             self.screen.blit(checkmate_surf, checkmate_rect)
             return
-        if chess_board.is_check():
+        if self.is_check:
             text = pygame.font.SysFont('Comic Sans MS', 60)
             check_surf = text.render('CHECK', False, (255,255,255))
             check_rect = check_surf.get_rect()
             check_rect.center = self.screen.get_rect().center
             self.screen.blit(check_surf, check_rect)
+        if self.is_stalemate:
+            text = pygame.font.SysFont('Comic Sans MS', 60)
+            stalemate_surf = text.render('STALEMATE', False, (255,255,255))
+            stalemate_rect = stalemate_surf.get_rect()
+            stalemate_rect.center = self.screen.get_rect().center
+            self.screen.blit(stalemate_surf, stalemate_rect)
         
 
         # draws pieces and board tiles
