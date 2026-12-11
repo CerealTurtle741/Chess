@@ -1,3 +1,4 @@
 # ignores .pyc files which are compiled python files that are only useful to the current machine
 # they are created on running the .py files
 *.pyc
+.vscode
