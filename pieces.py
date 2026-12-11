@@ -47,6 +47,15 @@ class Piece:
             raise PieceColorException(f'Color: {color} is not valid for the game\nAccepted Colors: ["black", "white"]')
         return (piece_index, color_index)
 
+    def promote_queen(self) ->None:
+        self.piece_name = 'queen'
+        self.sheet_index = self.get_piece(self.color, 'queen')
+        self.image = Spritesheet(self.spritesheet_image).get_image(60, 60, *self.sheet_index, 1)
+        self.rect = self.image.get_rect()
+        print(self.piece_name)
+
+
+
 # hardcoded default piece positions
 piece_list: list[Piece] = [
     Piece('rook','white','a1'), Piece('knight','white', 'b1'), Piece('bishop','white', 'c1'), Piece('queen','white', 'd1'), Piece('king','white', 'e1'), Piece('bishop','white', 'f1'), Piece('knight','white', 'g1'), Piece('rook','white', 'h1'),

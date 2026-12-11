@@ -17,7 +17,7 @@ board = Board(SCREEN)
 
 """
  - castling and en passant do not work properly
- - promotions do not work
+ - only queen promotion possible
  - when a piece gets captured it is overwritten 
    so could not be used in a captured piece list for example
  - opponents pieces can be selected when its not their turn

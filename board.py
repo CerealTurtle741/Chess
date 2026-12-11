@@ -55,7 +55,7 @@ class Board:
 
     # adds a piece to a certain square
     # mainly for testing
-    def add_piece(self, piece: Piece, pos: str) -> None:
+    def add_piece(self, piece: Piece | None, pos: str) -> None:
         for square in self.square_list:
             if square.square == pos:
                 square.piece = piece
@@ -105,26 +105,36 @@ class Board:
         elif piece_in_hand:
             # tries the move safely
             # raises an exception if the move isnt legal
+            assert isinstance(self.moving_piece, Piece), 'Moving piece is none \nShould not be reachable'
+            promotion = ''
+            pawn_promotion = self.moving_piece.piece_name == 'pawn' and (square.square[1] == '1' or square.square[1] == '8')
+            if pawn_promotion:
+                promotion = 'q'
+                self.moving_piece.promote_queen()
+
             assert isinstance(self.starting_square, Square), 'Piece starting in hand \nShould not be reachable'
+            move = ''
             try:
-                move = self.starting_square.square + square.square
+                move = self.starting_square.square + square.square + promotion
                 chess_board.push_uci(move)
             except chess.IllegalMoveError:
                 # resets piece at initial position
                 self.starting_square.piece = self.moving_piece
                 self.moving_piece = None
                 self.starting_square =  None
+                print(f'illegal: {move}')
                 return
             except chess.InvalidMoveError:
                 # only triggered by clicking a piece twice
                 # thinks the piece is trying to move to itself
+                print(f'invalid: {move}')
                 return
             if square.piece is not None:
-                assert isinstance(self.moving_piece, Piece), 'Moving piece is none \nShould not be reachable'
                 same_color: bool = square.piece.color == self.moving_piece.color
                 # captures piece
                 if not same_color:
                     square.piece = self.moving_piece
+                    square.piece.square = square.square
                     self.moving_piece = None
                     return
                 # resets the moving piece to the new piece
@@ -139,6 +149,7 @@ class Board:
                 return
 
             square.piece = self.moving_piece
+            square.piece.square = square.square
             self.moving_piece = None
             return
 
