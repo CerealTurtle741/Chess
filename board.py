@@ -168,29 +168,41 @@ class Board:
         self.is_checkmate = chess_board.is_checkmate()
         self.is_check = chess_board.is_check()
         self.is_stalemate = chess_board.is_stalemate()
+        self.is_insufficient_material = chess_board.is_insufficient_material()
 
     # draws the pieces and squares in a chess board
     def draw(self) -> None:
         # draws checkmate if the game is over
         if self.is_checkmate:
-            text = pygame.font.SysFont('Comic Sans MS', 60)
-            checkmate_surf = text.render('CHECKMATE', False, (255,255,255))
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            checkmate_surf = text.render('Game over:Checkmate', False, (255,255,255))
             checkmate_rect = checkmate_surf.get_rect()
             checkmate_rect.center = self.screen.get_rect().center
             self.screen.blit(checkmate_surf, checkmate_rect)
             return
+        #draws check in the top left corner when in check
         if self.is_check:
             text = pygame.font.SysFont('Comic Sans MS', 20)
-            check_surf = text.render('CHECK', False, (255,255,255))
+            check_surf = text.render('Check', False, (255,255,255))
             check_rect = check_surf.get_rect()
-            
+            check_rect.topleft = self.screen.get_rect().topleft
             self.screen.blit(check_surf, check_rect)
-            
+            #no return function since we need the board to still be drawn
+        #draws stalmate if the game reaches a stalemate
         if self.is_stalemate:
-            text = pygame.font.SysFont('Comic Sans MS', 60)
-            stalemate_surf = text.render('STALEMATE', False, (255,255,255))
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            stalemate_surf = text.render('draw by stalemate', False, (255,255,255))
             stalemate_rect = stalemate_surf.get_rect()
+            stalemate_rect.center = self.screen.get_rect().center
             self.screen.blit(stalemate_surf, stalemate_rect)
+            return
+        #draws insufficent material if there isn't enough material to force a checkmate
+        if self.is_insufficient_material:
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            insufficient_material_surf = text.render('draw by insufficient material', False, (255,255,255))
+            insufficient_material_rect = insufficient_material_surf.get_rect()
+            insufficient_material_rect.center = self.screen.get_rect().center
+            self.screen.blit(insufficient_material_surf, insufficient_material_rect)
             return
         
 
