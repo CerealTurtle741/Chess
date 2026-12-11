@@ -1,12 +1,10 @@
 import pygame
 from spritesheet import Spritesheet
-import settings
-from pathlib import Path
+from settings import PIECES, spritesheet_dir
 import chess
 board = chess.Board().push_uci
 
-base_dir = Path(__file__).resolve().parent
-spritesheet_dir = base_dir / 'ChessPiecesArray.png'
+
 
 
 
@@ -24,7 +22,7 @@ class Piece:
         self.color = color
         self.sheet_index: tuple[int, int] = self.get_piece(color, piece)
         self.image = Spritesheet(self.spritesheet_image).get_image(60, 60, *self.sheet_index, 1)
-        self.rect = self.image.get_rect()
+        self.rect: pygame.Rect = self.image.get_rect()
         self.starting_square = square
         self.square = square
 
@@ -34,7 +32,7 @@ class Piece:
     def get_piece(color: str, piece_name: str) -> tuple[int, int]:
         piece_index: int | None = None
         color_index: int | None = None
-        for i, piece in enumerate(settings.PIECES):
+        for i, piece in enumerate(PIECES):
             if piece == piece_name:
                 piece_index = i
         if piece_index is None:

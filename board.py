@@ -3,7 +3,10 @@ import json
 import pygame
 from dataclasses import dataclass, field
 from pieces import Piece, piece_list
+from promotion import PromotionGui
 import chess
+
+
 # chess board for move validation
 chess_board = chess.Board()
 
@@ -27,7 +30,7 @@ class Square:
 @dataclass
 class Board:
     # screen to be passed in as the surface to be drawn to
-    screen: pygame.surface.Surface
+    screen: pygame.Surface
 
     # initialise the list for the squares
     # field(default_factory=list[square]) is the way to make an empty list in a dataclass
@@ -43,6 +46,7 @@ class Board:
     # as a dataclass has an __init__ built in any methods to populate fields should be run in the __post_init__
     def __post_init__(self) -> None:
         self.set_default()
+        self.promotion_gui = PromotionGui(self.screen)
 
     # makes th rects for the boards squares in the center of the screen
     def make_rect(self) -> None:
@@ -158,6 +162,7 @@ class Board:
     def player_input(self, event: pygame.event.Event) -> None:
         if not self.is_checkmate:
             self.move_piece(event)
+            self.promotion_gui.promotion_selector(event)
 
     # method to collect board updates
     def update(self) -> None:

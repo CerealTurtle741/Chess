@@ -13,7 +13,6 @@ class Spritesheet:
         frame_x: int,
         frame_y: int,
         scale: int,
-        color: tuple[int, int, int] = (0, 0, 0)
         ) -> pygame.Surface:
         """
         Gets the desired image from the spritesheet and returns it to be blitted into the game

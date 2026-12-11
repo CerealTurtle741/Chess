@@ -1,5 +1,8 @@
 import pygame
 from sys import exit
+# lazy imports import the required function/class when they are first called
+# this is important as the board must be imported after pygame is initialised
+lazy from board import Board
 
 # chess pieces from https://commons.wikimedia.org/wiki/File:ChessPiecesArray.png
 SHEET = 'ChessPiecesArray.png'
@@ -12,8 +15,8 @@ pygame.init()
 SCREEN: pygame.Surface = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Chess')
 
-from board import Board
 board = Board(SCREEN)
+
 
 """
  - castling and en passant do not work properly
@@ -33,7 +36,6 @@ def main():
         SCREEN.fill((150, 0, 100))
         board.update()
         board.draw()            
-
         pygame.display.update()
     pygame.quit()
     exit()
