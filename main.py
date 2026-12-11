@@ -33,7 +33,6 @@ def main():
         SCREEN.fill((150, 0, 100))
         board.update()
         board.draw()            
-
         pygame.display.update()
     pygame.quit()
     exit()
