@@ -183,7 +183,7 @@ class Board:
             text = pygame.font.SysFont('Comic Sans MS', 50)
             check_surf = text.render('CHECK', False, (255,255,255))
             check_rect = check_surf.get_rect()
-            check_rect.center = self.screen.get_rect().topleft
+            check_rect.center = self.screen.get_rect().top
             self.screen.blit(check_surf, check_rect)
             
         if self.is_stalemate:
