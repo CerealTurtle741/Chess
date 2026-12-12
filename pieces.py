@@ -1,13 +1,6 @@
 import pygame
 from spritesheet import Spritesheet
 from settings import PIECES, spritesheet_dir
-import chess
-board = chess.Board().push_uci
-
-
-
-
-
 
 
 class Piece:
@@ -45,6 +38,7 @@ class Piece:
             raise PieceColorException(f'Color: {color} is not valid for the game\nAccepted Colors: ["black", "white"]')
         return (piece_index, color_index)
 
+    # changes the piece to the options below
     def promote(self, piece_type: str) ->None:
         piece_name = {'q': 'queen', 'n': 'knight', 'b': 'bishop', 'r': 'rook'}
         if piece_type not in piece_name.keys():
@@ -53,7 +47,6 @@ class Piece:
         self.sheet_index = self.get_piece(self.color, self.piece_name)
         self.image = Spritesheet(self.spritesheet_image).get_image(60, 60, *self.sheet_index, 1)
         self.rect = self.image.get_rect()
-        print(self.piece_name)
 
 
 
