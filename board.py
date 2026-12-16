@@ -10,7 +10,6 @@ import chess
 # chess board for move validation
 chess_board = chess.Board()
 
-
 # Finding the path of the file so it works on all machines
 base_dir = Path(__file__).resolve().parent
 file_dir = base_dir / 'squares.json'
@@ -83,7 +82,6 @@ class Board:
     # first click selects the piece the second click places the piece
     # clicking another piece of the same color changes the selected piece to that one
     def move_piece(self, event: pygame.event.Event) -> None:
-
         left_click: bool = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
         if not left_click:
             return
@@ -155,8 +153,6 @@ class Board:
             square.piece.square = square.square
             self.moving_piece = None
             return
-
-
     # method to capture all methods that require events from the main game loop e.g clicking buttons
     def player_input(self, event: pygame.event.Event) -> None:
         if not self.is_checkmate:
@@ -166,9 +162,13 @@ class Board:
     # method to collect board updates
     def update(self) -> None:
         self.is_checkmate = chess_board.is_checkmate()
-        self.is_check = chess_board.is_check()
+        #self.is_check = chess_board.is_check() 
+        #self.is_check should now be redundant but will leave it in just commented out incase its needed for debugging
         self.is_stalemate = chess_board.is_stalemate()
         self.is_insufficient_material = chess_board.is_insufficient_material()
+        self.is_repetition = chess_board.is_fivefold_repetition()
+        self.is_white_in_check = chess_board.is_check() and chess_board.turn == chess.WHITE
+        self.is_black_in_check = chess_board.is_check() and chess_board.turn == chess.BLACK
 
     # draws the pieces and squares in a chess board
     def draw(self) -> None:
@@ -180,14 +180,31 @@ class Board:
             checkmate_rect.center = self.screen.get_rect().center
             self.screen.blit(checkmate_surf, checkmate_rect)
             return
-        #draws check in the top left corner when in check
-        if self.is_check:
+    
+        if self.is_white_in_check:
+            self.white_king=Piece('king','white','e1')
             text = pygame.font.SysFont('Comic Sans MS', 20)
-            check_surf = text.render('Check', False, (255,255,255))
-            check_rect = check_surf.get_rect()
-            check_rect.topleft = self.screen.get_rect().topleft
-            self.screen.blit(check_surf, check_rect)
-            #no return function since we need the board to still be drawn
+            white_check_surf = text.render('White in check', False, (255,255,255))
+            white_check_rect = white_check_surf.get_rect()
+            white_check_rect.topleft = self.screen.get_rect().topleft
+            self.screen.blit(white_check_surf, white_check_rect)
+            self.screen.blit(self.white_king.image)
+            mask = pygame.mask.from_surface(self.white_king.image)
+            outline = mask.outline()
+            outline_image = pygame.Surface(self.white_king.rect.size).convert_alpha()
+            outline_image.fill((0,0,0,0))
+            for point in outline:
+                        outline_image.set_at(point, (255,0,0))
+                        self.screen.blit(outline_image)
+            #states if white is in check
+        if self.is_black_in_check:
+            text = pygame.font.SysFont('Comic Sans MS', 20)
+            black_check_surf = text.render('Black in check', False, (255,255,255))
+            black_check_rect = black_check_surf.get_rect()
+            black_check_rect.topleft = self.screen.get_rect().topleft
+            self.screen.blit(black_check_surf, black_check_rect)
+            #states if black is in check
+            #both check messages dont have a return statement so they can be drawn alongside the board
         #draws stalmate if the game reaches a stalemate
         if self.is_stalemate:
             text = pygame.font.SysFont('Comic Sans MS', 50)
@@ -204,7 +221,14 @@ class Board:
             insufficient_material_rect.center = self.screen.get_rect().center
             self.screen.blit(insufficient_material_surf, insufficient_material_rect)
             return
-        
+        #draws the game if the same possition is repeated 5 time in a row
+        if self.is_repetition:
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            repetition_surf = text.render('draw by repetition', False, (255,255,255))
+            repetition_rect = repetition_surf.get_rect()
+            repetition_rect.center = self.screen.get_rect().center
+            self.screen.blit(repetition_surf, repetition_rect)
+            return
 
         # draws pieces and board tiles
         for i, square in enumerate(self.square_list):
