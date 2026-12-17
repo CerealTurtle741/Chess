@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import json
 import pygame
 from dataclasses import dataclass, field
