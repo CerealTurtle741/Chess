@@ -182,17 +182,11 @@ class Board:
             return
     
         if self.is_white_in_check:
-            self.white_king=Piece('king','white','e1')
             text = pygame.font.SysFont('Comic Sans MS', 20)
             white_check_surf = text.render('White in check', False, (255,255,255))
             white_check_rect = white_check_surf.get_rect()
             white_check_rect.topleft = self.screen.get_rect().topleft
             self.screen.blit(white_check_surf, white_check_rect)
-            self.screen.blit(self.white_king.image)
-            mask = pygame.mask.from_surface(self.white_king.image)
-            outline = mask.outline()
-            outline_image = pygame.Surface(self.white_king.rect.size).convert_alpha()
-            outline_image.fill((0,0,0,0))
             for point in outline:
                         outline_image.set_at(point, (255,0,0))
                         self.screen.blit(outline_image)
