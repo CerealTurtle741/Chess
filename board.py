@@ -166,6 +166,9 @@ class Board:
 
     def en_passant_handler(self, uci: str) -> None:
         assert isinstance(self.moving_piece, Piece), 'Moving piece should always be bound in en passant handler'
+        move  = chess.Move.from_uci(uci)
+        if not chess_board.is_en_passant(move):
+            return
         end = uci[2:]
         file = end[0]
         rank = end[1]
