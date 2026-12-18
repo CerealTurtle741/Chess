@@ -118,7 +118,9 @@ class Board:
             try:
                 move = self.starting_square.square + square.square
                 move += self.promotion_gui.promotion if pawn_promotion else ''
+                self.castling_handler(move)
                 chess_board.push_uci(move)
+                    # return
             except chess.IllegalMoveError:
                 # resets piece at initial position
                 self.starting_square.piece = self.moving_piece
@@ -154,6 +156,42 @@ class Board:
             square.piece.square = square.square
             self.moving_piece = None
             return
+
+    def castling_handler(self, uci: str) -> None:
+        assert isinstance(self.moving_piece, Piece), 'Moving piece should always be bound in castling handler'
+        move = chess.Move.from_uci(uci)                
+        if self.moving_piece.color == 'white':
+            self._white_castling(move)
+        if self.moving_piece.color == 'black':
+            self._black_castling(move)
+
+    def _white_castling(self, move: chess.Move) -> None:
+        if chess_board.is_kingside_castling(move):
+            self._piece_mover('h1', 'f1')
+        if chess_board.is_queenside_castling(move):
+            self._piece_mover('a1', 'd1')
+
+    def _black_castling(self, move: chess.Move) -> None:
+        if chess_board.is_kingside_castling(move):
+            self._piece_mover('h8', 'f8')
+        if chess_board.is_queenside_castling(move):
+            self._piece_mover('a8', 'd8')
+
+    def _piece_mover(self, start: str, end: str) -> None:
+        """
+        Moves pieces from one square to another
+        Used by:
+         - Castling handler to move rooks 
+        """
+        temp = None
+        for squ in self.square_list:
+            if squ.square == start:
+                temp = squ.piece
+                squ.piece = None
+        for squ in self.square_list:
+            if squ.square == end:
+                squ.piece = temp
+    
     # method to capture all methods that require events from the main game loop e.g clicking buttons
     def player_input(self, event: pygame.event.Event) -> None:
         if not self.is_checkmate:
@@ -188,9 +226,7 @@ class Board:
             white_check_rect = white_check_surf.get_rect()
             white_check_rect.topleft = self.screen.get_rect().topleft
             self.screen.blit(white_check_surf, white_check_rect)
-            for point in outline:
-                        outline_image.set_at(point, (255,0,0))
-                        self.screen.blit(outline_image)
+            
             #states if white is in check
         if self.is_black_in_check:
             text = pygame.font.SysFont('Comic Sans MS', 20)

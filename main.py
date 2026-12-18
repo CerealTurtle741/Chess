@@ -18,8 +18,7 @@ board = Board(SCREEN)
 
 
 """
- - castling and en passant do not work properly
- - promotions done just need to add a visual indicator of promotion piece chosen
+ - en passant do not work properly
  - when a piece gets captured it is overwritten 
    so could not be used in a captured piece list for example
  - opponents pieces can be selected when its not their turn
