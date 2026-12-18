@@ -316,7 +316,7 @@ class Board:
 
         if chess_board.turn == chess.BLACK:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            turn_surf = text.render('Black turn', False, (255,255,255))
+            turn_surf = text.render('Black turn', False, (0,0,0))
             turn_rect = turn_surf.get_rect()
             turn_rect.centerx = self.screen.get_rect().centerx
             turn_rect.bottom = 80
