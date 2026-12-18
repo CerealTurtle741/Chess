@@ -133,6 +133,20 @@ class Board:
             if pawn_promotion:
                 self.moving_piece.promote(self.promotion_gui.promotion)
 
+            # resets the moving piece to the new piece
+            same_color = None
+            if square.piece:
+                same_color = square.piece.color == self.moving_piece.color
+            if same_color:
+                assert isinstance(self.starting_square, Square), 'Starting square was never initialised\nError should not be reachable'
+                self.starting_square.piece = self.moving_piece
+                self.moving_piece = square.piece
+                self.starting_rect = square.rect
+                self.starting_square = square
+                square.piece = None
+                return
+            
+
             assert isinstance(self.starting_square, Square), 'Piece starting in hand \nShould not be reachable'
             move = ''
             try:
@@ -141,7 +155,7 @@ class Board:
                 self.castling_handler(move)
                 self.en_passant_handler(move)
                 chess_board.push_uci(move)
-                    # return
+                
             except chess.IllegalMoveError:
                 # resets piece at initial position
                 self.starting_square.piece = self.moving_piece
@@ -149,27 +163,20 @@ class Board:
                 self.starting_square =  None
                 print(f'illegal: {move}')
                 return
+            
             except chess.InvalidMoveError:
                 # only triggered by clicking a piece twice
                 # thinks the piece is trying to move to itself
                 print(f'invalid: {move}')
                 return
+            
             if square.piece is not None:
-                same_color: bool = square.piece.color == self.moving_piece.color
+                same_color = square.piece.color == self.moving_piece.color
                 # captures piece
                 if not same_color:
                     square.piece = self.moving_piece
                     square.piece.square = square.square
                     self.moving_piece = None
-                    return
-                # resets the moving piece to the new piece
-                elif same_color:
-                    assert isinstance(self.starting_square, Square), 'Starting square was never initialised\nError should not be reachable'
-                    self.starting_square.piece = self.moving_piece
-                    self.moving_piece = square.piece
-                    self.starting_rect = square.rect
-                    self.starting_square = square
-                    square.piece = None
                     return
                 return
 
@@ -332,7 +339,7 @@ class Board:
             if square.piece is not None:
                 self.screen.blit(square.piece.image, square.rect)
 
-    def _piece_outline(self) -> None:        
+    def _piece_outline(self) -> None:
         # outline the selected piece
         if self.moving_piece is not None and self.starting_rect is not None:
             self.screen.blit(self.moving_piece.image, self.starting_rect)
