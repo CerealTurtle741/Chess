@@ -50,7 +50,7 @@ class PromotionGui:
     def draw(self) -> None:
         # text for the promotion interface
         text = pygame.font.SysFont('Comic Sans MS', 18)
-        promotion_text = text.render('Pawn Promotion', False, (255,255,255))
+        promotion_text = text.render('Pawn Promotion', True, (255,255,255))
         promotion_rect = promotion_text.get_rect()
         promotion_rect.bottomleft = (0, 400)
         self.screen.blit(promotion_text, promotion_rect)

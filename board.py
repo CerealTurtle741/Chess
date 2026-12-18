@@ -34,23 +34,29 @@ class Board:
 
     # initialise the list for the squares
     # field(default_factory=list[square]) is the way to make an empty list in a dataclass
-    square_list: list[Square] = field(default_factory=list[Square])
+    square_list: list[Square] = field(default_factory=list[Square], init=False, repr=False)
 
     # values for moving pieces
-    moving_piece: Piece | None = None
-    starting_rect: pygame.Rect | None = None
-    starting_square: Square | None = None
-    end_square: Square | None = None
-    is_checkmate: bool = False
+    # using field allows for other values to be excluded from the __init__
+    moving_piece: Piece | None = field(default=None, init=False, repr=False)
+    starting_rect: pygame.Rect | None = field(default=None, init=False, repr=False)
+    starting_square: Square | None = field(default=None, init=False, repr=False)
+    end_square: Square | None = field(default=None, init=False, repr=False)
+    is_checkmate: bool = field(default=False, init=False, repr=False)
 
 
-    # as a dataclass has an __init__ built in any methods to populate fields should be run in the __post_init__
     def __post_init__(self) -> None:
+        """
+        as a dataclass has an __init__ built in 
+        any methods to populate fields should be run in the __post_init__
+        """
         self.set_default()
         self.promotion_gui = PromotionGui(self.screen)
 
-    # makes th rects for the boards squares in the center of the screen
     def make_rect(self) -> None:
+        """
+        makes the rects for the boards squares in the center of the screen
+        """
         for key, value in BOARD_squareS.items():
             x = value[0] + (self.screen.width - 8*60)/2
             y = value[1] + (self.screen.height - 8*60)/2
@@ -58,31 +64,39 @@ class Board:
             height = value[3]
             self.square_list.append(Square(pygame.Rect(x, y, width, height), key))
 
-    # adds a piece to a certain square
-    # mainly for testing
     def add_piece(self, piece: Piece | None, pos: str) -> None:
+        """
+        adds a piece to a certain square
+        """
         for square in self.square_list:
             if square.square == pos:
                 square.piece = piece
 
     def set_default(self) -> None:
+        """
+        sets the default positions of the pieces
+        """
         # makes sure the list is empty
         self.square_list.clear()
         self.make_rect()
         for piece in piece_list:
             self.add_piece(piece, piece.starting_square)
 
-    # gets the square hovered over by the mouse
     def get_square(self) -> Square | None:
+        """
+        gets the square hovered over by the mouse
+        """
         mouse = pygame.mouse.get_pos()
         for square in self.square_list:
             if square.rect.collidepoint(mouse):
                 return square
         return None
-    # moves a piece
-    # first click selects the piece the second click places the piece
-    # clicking another piece of the same color changes the selected piece to that one
+    
     def move_piece(self, event: pygame.event.Event) -> None:
+        """
+        first click selects the piece the second click places the piece
+        clicking another piece of the same color changes the selected piece to that one
+        """
         left_click: bool = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
         if not left_click:
             return
@@ -165,6 +179,10 @@ class Board:
             return
 
     def en_passant_handler(self, uci: str) -> None:
+        """
+        takes the uci move and checks if it is en passant
+        if it is removes the correct piece based off color
+        """
         assert isinstance(self.moving_piece, Piece), 'Moving piece should always be bound in en passant handler'
         move  = chess.Move.from_uci(uci)
         if not chess_board.is_en_passant(move):
@@ -180,6 +198,9 @@ class Board:
         self._piece_remover(remove)
 
     def _piece_remover(self, square: str) -> None:
+        """
+        removes a piece at a square
+        """
         for squ in self.square_list:
             if square == squ.square:
                 squ.piece = None
@@ -194,21 +215,19 @@ class Board:
 
     def _white_castling(self, move: chess.Move) -> None:
         if chess_board.is_kingside_castling(move):
-            self._piece_mover('h1', 'f1')
+            self._castling_piece_mover('h1', 'f1')
         if chess_board.is_queenside_castling(move):
-            self._piece_mover('a1', 'd1')
+            self._castling_piece_mover('a1', 'd1')
 
     def _black_castling(self, move: chess.Move) -> None:
         if chess_board.is_kingside_castling(move):
-            self._piece_mover('h8', 'f8')
+            self._castling_piece_mover('h8', 'f8')
         if chess_board.is_queenside_castling(move):
-            self._piece_mover('a8', 'd8')
+            self._castling_piece_mover('a8', 'd8')
 
-    def _piece_mover(self, start: str, end: str) -> None:
+    def _castling_piece_mover(self, start: str, end: str) -> None:
         """
-        Moves pieces from one square to another
-        Used by:
-         - Castling handler to move rooks 
+        Moves rooks to their correct squares after castling
         """
         temp = None
         for squ in self.square_list:
@@ -228,8 +247,6 @@ class Board:
     # method to collect board updates
     def update(self) -> None:
         self.is_checkmate = chess_board.is_checkmate()
-        #self.is_check = chess_board.is_check() 
-        #self.is_check should now be redundant but will leave it in just commented out incase its needed for debugging
         self.is_stalemate = chess_board.is_stalemate()
         self.is_insufficient_material = chess_board.is_insufficient_material()
         self.is_repetition = chess_board.is_fivefold_repetition()
@@ -238,56 +255,73 @@ class Board:
 
     # draws the pieces and squares in a chess board
     def draw(self) -> None:
+        if self._game_over_drawer():
+            return
+        self._in_check_drawer()
+        self._board_drawer()
+        self._piece_outline()
+        self._turn_drawer()
+        self.promotion_gui.draw()
+
+    def _game_over_drawer(self) -> bool:
         # draws checkmate if the game is over
         if self.is_checkmate:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            checkmate_surf = text.render('Game over:Checkmate', False, (255,255,255))
+            checkmate_surf = text.render('Game Over: Checkmate', True, (255,255,255))
             checkmate_rect = checkmate_surf.get_rect()
             checkmate_rect.center = self.screen.get_rect().center
             self.screen.blit(checkmate_surf, checkmate_rect)
-            return
-    
-        if self.is_white_in_check:
-            text = pygame.font.SysFont('Comic Sans MS', 20)
-            white_check_surf = text.render('White in check', False, (255,255,255))
-            white_check_rect = white_check_surf.get_rect()
-            white_check_rect.topleft = self.screen.get_rect().topleft
-            self.screen.blit(white_check_surf, white_check_rect)
-            
-            #states if white is in check
-        if self.is_black_in_check:
-            text = pygame.font.SysFont('Comic Sans MS', 20)
-            black_check_surf = text.render('Black in check', False, (255,255,255))
-            black_check_rect = black_check_surf.get_rect()
-            black_check_rect.topleft = self.screen.get_rect().topleft
-            self.screen.blit(black_check_surf, black_check_rect)
-            #states if black is in check
-            #both check messages dont have a return statement so they can be drawn alongside the board
+            return True
+        
         #draws stalmate if the game reaches a stalemate
         if self.is_stalemate:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            stalemate_surf = text.render('draw by stalemate', False, (255,255,255))
+            stalemate_surf = text.render('Game Over: Stalemate', True, (255,255,255))
             stalemate_rect = stalemate_surf.get_rect()
             stalemate_rect.center = self.screen.get_rect().center
             self.screen.blit(stalemate_surf, stalemate_rect)
-            return
+            return True
+        
         #draws insufficent material if there isn't enough material to force a checkmate
         if self.is_insufficient_material:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            insufficient_material_surf = text.render('draw by insufficient material', False, (255,255,255))
+            insufficient_material_surf = text.render('Game Over: Insufficient Material', True, (255,255,255))
             insufficient_material_rect = insufficient_material_surf.get_rect()
             insufficient_material_rect.center = self.screen.get_rect().center
             self.screen.blit(insufficient_material_surf, insufficient_material_rect)
-            return
+            return True
+        
         #draws the game if the same possition is repeated 5 time in a row
         if self.is_repetition:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            repetition_surf = text.render('draw by repetition', False, (255,255,255))
+            repetition_surf = text.render('Game Over: Stalemate by Repetition', True, (255,255,255))
             repetition_rect = repetition_surf.get_rect()
             repetition_rect.center = self.screen.get_rect().center
             self.screen.blit(repetition_surf, repetition_rect)
-            return
+            return True
+        return False
 
+    def _in_check_drawer(self) -> None:
+        #states if white is in check
+        if self.is_white_in_check:
+            text = pygame.font.SysFont('Comic Sans MS', 20)
+            white_check_surf = text.render('White in check', True, (255,255,255))
+            white_check_rect = white_check_surf.get_rect()
+            white_check_rect.centerx = self.screen.get_rect().centerx
+            white_check_rect.bottom = 100
+            self.screen.blit(white_check_surf, white_check_rect)
+
+        #states if black is in check
+        #both check messages dont have a return statement so they can be drawn alongside the board
+        if self.is_black_in_check:
+            text = pygame.font.SysFont('Comic Sans MS', 20)
+            black_check_surf = text.render('Black in check', True, (0,0,0))
+            black_check_rect = black_check_surf.get_rect()
+            black_check_rect.centerx = self.screen.get_rect().centerx
+            black_check_rect.bottom = 100
+            self.screen.blit(black_check_surf, black_check_rect)
+
+    def _board_drawer(self) -> None:
         # draws pieces and board tiles
         for i, square in enumerate(self.square_list):
             i += i//8
@@ -298,6 +332,7 @@ class Board:
             if square.piece is not None:
                 self.screen.blit(square.piece.image, square.rect)
 
+    def _piece_outline(self) -> None:        
         # outline the selected piece
         if self.moving_piece is not None and self.starting_rect is not None:
             self.screen.blit(self.moving_piece.image, self.starting_rect)
@@ -309,20 +344,20 @@ class Board:
                 outline_image.set_at(point, (255,0,0))
             self.screen.blit(outline_image, self.starting_rect)
 
+    def _turn_drawer(self) -> None:
+        # blits the current players turn to the screen for better indication of whos go it is
         if chess_board.turn == chess.WHITE:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            turn_surf = text.render('White turn', False, (255,255,255))
+            turn_surf = text.render('White turn', True, (255,255,255))
             turn_rect = turn_surf.get_rect()
             turn_rect.centerx = self.screen.get_rect().centerx
             turn_rect.bottom = 80
             self.screen.blit(turn_surf, turn_rect)
-
+        
         if chess_board.turn == chess.BLACK:
             text = pygame.font.SysFont('Comic Sans MS', 50)
-            turn_surf = text.render('Black turn', False, (0,0,0))
+            turn_surf = text.render('Black turn', True, (0,0,0))
             turn_rect = turn_surf.get_rect()
             turn_rect.centerx = self.screen.get_rect().centerx
             turn_rect.bottom = 80
             self.screen.blit(turn_surf, turn_rect)
-
-        self.promotion_gui.draw()

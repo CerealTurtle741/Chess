@@ -16,11 +16,6 @@ pygame.display.set_caption('Chess')
 from board import Board
 board = Board(SCREEN)
 
-
-"""
- - when a piece gets captured it is overwritten 
-   so could not be used in a captured piece list for example
-"""
 def main():
     # Set up game loop
     running = True
