@@ -119,6 +119,7 @@ class Board:
                 move = self.starting_square.square + square.square
                 move += self.promotion_gui.promotion if pawn_promotion else ''
                 self.castling_handler(move)
+                self.en_passant_handler(move)
                 chess_board.push_uci(move)
                     # return
             except chess.IllegalMoveError:
@@ -156,6 +157,23 @@ class Board:
             square.piece.square = square.square
             self.moving_piece = None
             return
+
+    def en_passant_handler(self, uci: str) -> None:
+        assert isinstance(self.moving_piece, Piece), 'Moving piece should always be bound in en passant handler'
+        end = uci[2:]
+        file = end[0]
+        rank = end[1]
+        if self.moving_piece.color == 'black':
+            rank = str(int(rank) + 1)
+        if self.moving_piece.color == 'white':
+            rank = str(int(rank) - 1)
+        remove = file + rank
+        self._piece_remover(remove)
+
+    def _piece_remover(self, square: str) -> None:
+        for squ in self.square_list:
+            if square == squ.square:
+                squ.piece = None
 
     def castling_handler(self, uci: str) -> None:
         assert isinstance(self.moving_piece, Piece), 'Moving piece should always be bound in castling handler'
