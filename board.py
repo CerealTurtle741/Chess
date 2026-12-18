@@ -95,6 +95,12 @@ class Board:
         # if no piece is selected
         piece_in_hand: bool = self.moving_piece is not None
         if not piece_in_hand:
+            # prevents oppenents pieces from being selected
+            if square.piece and (square.piece.color == 'black' and chess_board.turn == chess.WHITE):
+                return
+            if square.piece and (square.piece.color == 'white' and chess_board.turn == chess.BLACK):
+                return
+            
             self.end_square = None
             if square.piece is None:
                 return
@@ -299,5 +305,21 @@ class Board:
             for point in outline:
                 outline_image.set_at(point, (255,0,0))
             self.screen.blit(outline_image, self.starting_rect)
+
+        if chess_board.turn == chess.WHITE:
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            turn_surf = text.render('White turn', False, (255,255,255))
+            turn_rect = turn_surf.get_rect()
+            turn_rect.centerx = self.screen.get_rect().centerx
+            turn_rect.bottom = 80
+            self.screen.blit(turn_surf, turn_rect)
+
+        if chess_board.turn == chess.BLACK:
+            text = pygame.font.SysFont('Comic Sans MS', 50)
+            turn_surf = text.render('Black turn', False, (255,255,255))
+            turn_rect = turn_surf.get_rect()
+            turn_rect.centerx = self.screen.get_rect().centerx
+            turn_rect.bottom = 80
+            self.screen.blit(turn_surf, turn_rect)
 
         self.promotion_gui.draw()

@@ -20,7 +20,6 @@ board = Board(SCREEN)
 """
  - when a piece gets captured it is overwritten 
    so could not be used in a captured piece list for example
- - opponents pieces can be selected when its not their turn
 """
 def main():
     # Set up game loop
